@@ -1,0 +1,6 @@
+{
+  "name": "Ad View Earn",
+  "description": "Watch ads, complete surveys, claim daily bonuses, and manage earnings with a complete user and admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

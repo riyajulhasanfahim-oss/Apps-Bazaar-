@@ -1,0 +1,442 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered user profile and private account metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "district": { "type": "string", "maxLength": 60 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "referredBy": { "type": "string", "maxLength": 32 },
+        "accountStatus": { "type": "string", "enum": ["active", "pending", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "phone", "referralCode", "accountStatus", "createdAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User financial ledger balances managed strictly by Cloud Functions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "availableBalance": { "type": "number" },
+        "totalEarnings": { "type": "number" },
+        "totalWithdrawals": { "type": "number" },
+        "pendingWithdrawalAmount": { "type": "number" },
+        "totalDeposits": { "type": "number" },
+        "todayEarnings": { "type": "number" },
+        "adEarnings": { "type": "number" },
+        "surveyEarnings": { "type": "number" },
+        "bonusEarnings": { "type": "number" },
+        "referralEarnings": { "type": "number" },
+        "dailyAdsWatched": { "type": "number" },
+        "lastAdDate": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "currentStreak": { "type": "number" },
+        "lastBonusDate": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "lastBonusClaimedAt": { "type": "string", "format": "date-time" },
+        "totalReferrals": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "availableBalance",
+        "totalEarnings",
+        "totalWithdrawals",
+        "pendingWithdrawalAmount",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Immutable financial transaction ledger entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 300 },
+        "type": { "type": "string", "enum": ["ad_view", "survey", "bonus", "referral", "withdraw", "deposit"] },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Rocket", "Bank", "System"] },
+        "amount": { "type": "number" },
+        "isCredit": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["completed", "pending", "rejected"] },
+        "reference": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "type", "amount", "isCredit", "status", "createdAt"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Rewarded advertisement campaign catalog managed by admins",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "advertiser": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["video", "brand", "app", "promo"] },
+        "durationSec": { "type": "number" },
+        "reward": { "type": "number" },
+        "viewsCount": { "type": "number" },
+        "maxViews": { "type": "number" },
+        "dailyLimit": { "type": "number" },
+        "dailyRemaining": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "adProvider": { "type": "string", "enum": ["google_admob", "unity_ads", "applovin", "custom_ssv"] },
+        "adUnitId": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "advertiser", "category", "durationSec", "reward", "maxViews", "status", "createdAt"]
+    },
+    "AdSession": {
+      "title": "AdSession",
+      "description": "Server-issued rewarded ad viewing session awaiting provider server-side verification (SSV)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adTitle": { "type": "string", "maxLength": 160 },
+        "provider": { "type": "string", "enum": ["google_admob", "unity_ads", "applovin", "custom_ssv"] },
+        "adUnitId": { "type": "string", "maxLength": 160 },
+        "reward": { "type": "number" },
+        "requiredDurationSec": { "type": "number" },
+        "nonce": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "verified", "expired", "rejected"] },
+        "providerTransactionId": { "type": "string", "maxLength": 160 },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "adId", "adTitle", "provider", "reward", "requiredDurationSec", "nonce", "status", "startedAt", "expiresAt"]
+    },
+    "AdCompletion": {
+      "title": "AdCompletion",
+      "description": "Server-verified record of a user completing a rewarded advertisement via provider SSV",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adTitle": { "type": "string", "maxLength": 160 },
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "maxLength": 60 },
+        "providerTransactionId": { "type": "string", "maxLength": 160 },
+        "rewardCredited": { "type": "number" },
+        "verifiedByProvider": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "adId", "rewardCredited", "completedAt"]
+    },
+    "Survey": {
+      "title": "Survey",
+      "description": "Survey definitions managed by admins including external provider links",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "partner": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["consumer", "tech", "lifestyle", "finance"] },
+        "durationMin": { "type": "number" },
+        "questionsCount": { "type": "number" },
+        "reward": { "type": "number" },
+        "completions": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "surveyUrl": { "type": "string", "maxLength": 500 },
+        "provider": { "type": "string", "enum": ["direct_verified", "cpx_research", "bitlabs", "pollfish", "custom_postback"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "partner", "category", "durationMin", "questionsCount", "reward", "status", "createdAt"]
+    },
+    "SurveyCompletion": {
+      "title": "SurveyCompletion",
+      "description": "Server-tracked and verified survey session/completion record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 100 },
+        "surveyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "surveyTitle": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "completed", "rejected"] },
+        "provider": { "type": "string", "maxLength": 60 },
+        "providerTransactionId": { "type": "string", "maxLength": 160 },
+        "rewardCredited": { "type": "number" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "surveyId", "status", "rewardCredited"]
+    },
+    "DailyBonusClaim": {
+      "title": "DailyBonusClaim",
+      "description": "Server-authoritative daily check-in claim keyed deterministically by {uid}_{YYYY-MM-DD}",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dayKey": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "streakDay": { "type": "number" },
+        "rewardAmount": { "type": "number" },
+        "claimedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dayKey", "streakDay", "rewardAmount", "claimedAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Referral attribution record between referrer and referred user",
+      "type": "object",
+      "properties": {
+        "referrerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerName": { "type": "string", "maxLength": 100 },
+        "referrerCode": { "type": "string", "maxLength": 32 },
+        "referredUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredName": { "type": "string", "maxLength": 100 },
+        "phoneMasked": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "pending"] },
+        "rewardCredited": { "type": "boolean" },
+        "requiredAds": { "type": "number" },
+        "commissionEarned": { "type": "number" },
+        "adsCompleted": { "type": "number" },
+        "qualifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerId", "referredUserId", "referredName", "status", "commissionEarned", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Withdrawal payout request created and settled strictly via atomic Cloud Functions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userPhone": { "type": "string", "maxLength": 30 },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Rocket"] },
+        "accountNumber": { "type": "string", "minLength": 11, "maxLength": 20 },
+        "amount": { "type": "number" },
+        "fee": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "paid", "rejected"] },
+        "idempotencyKey": { "type": "string", "maxLength": 80 },
+        "refunded": { "type": "boolean" },
+        "settled": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 300 },
+        "transactionReference": { "type": "string", "maxLength": 100 },
+        "paidAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "method", "accountNumber", "amount", "fee", "netAmount", "status", "createdAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "User deposit request requiring manual admin verification or authorized gateway verification before wallet credit",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userPhone": { "type": "string", "maxLength": 30 },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Rocket"] },
+        "amount": { "type": "number" },
+        "paymentTransactionId": { "type": "string", "minLength": 6, "maxLength": 64 },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "credited": { "type": "boolean" },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "verifiedByAdminUid": { "type": "string", "maxLength": 128 },
+        "verifiedByAdminEmail": { "type": "string", "maxLength": 150 },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "method", "amount", "paymentTransactionId", "status", "credited", "createdAt"]
+    },
+    "DepositTrxLock": {
+      "title": "DepositTrxLock",
+      "description": "Server-only uniqueness lock preventing duplicate submission or crediting of the same payment transaction ID",
+      "type": "object",
+      "properties": {
+        "depositId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Rocket"] },
+        "paymentTransactionId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["depositId", "userId", "method", "paymentTransactionId", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user notification document",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["earning", "withdraw", "system", "bonus"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "category", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User-submitted support inquiry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "reply": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "category", "message", "status", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform rates, daily bonus schedule, registration status, referral toggle, and limits configured by admins",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "maxLength": 80 },
+        "supportEmail": { "type": "string", "maxLength": 150 },
+        "supportPhone": { "type": "string", "maxLength": 40 },
+        "adViewRewardDefault": { "type": "number" },
+        "referralCommissionPercent": { "type": "number" },
+        "referralSignupBonus": { "type": "number" },
+        "referralRewardsEnabled": { "type": "boolean" },
+        "referralMinAdsRequired": { "type": "number" },
+        "referralRequireVerifiedEmail": { "type": "boolean" },
+        "dailyBonusEnabled": { "type": "boolean" },
+        "dailyBonusBaseReward": { "type": "number" },
+        "dailyBonusStreakRewards": { "type": "array" },
+        "minWithdrawAmount": { "type": "number" },
+        "maxWithdrawAmount": { "type": "number" },
+        "withdrawFeePercent": { "type": "number" },
+        "dailyAdLimitPerUser": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "registrationEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appName",
+        "supportEmail",
+        "supportPhone",
+        "adViewRewardDefault",
+        "referralCommissionPercent",
+        "referralSignupBonus",
+        "minWithdrawAmount",
+        "maxWithdrawAmount",
+        "withdrawFeePercent",
+        "dailyAdLimitPerUser",
+        "maintenanceMode"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable append-only audit log of administrative actions",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "maxLength": 150 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "advertisement", "survey", "withdrawal", "deposit", "referral", "settings", "admin"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account profiles keyed by Auth UID"
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Server-controlled user financial balances keyed by Auth UID"
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Immutable financial transaction records"
+    },
+    "/advertisements/{adId}": {
+      "schema": { "$ref": "#/entities/Advertisement" },
+      "description": "Active and paused rewarded advertisement campaigns"
+    },
+    "/ad_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AdSession" },
+      "description": "Server-issued rewarded ad sessions awaiting SSV verification"
+    },
+    "/ad_completions/{completionId}": {
+      "schema": { "$ref": "#/entities/AdCompletion" },
+      "description": "Server-verified ad view completion records"
+    },
+    "/surveys/{surveyId}": {
+      "schema": { "$ref": "#/entities/Survey" },
+      "description": "Available surveys managed by admins"
+    },
+    "/survey_completions/{completionId}": {
+      "schema": { "$ref": "#/entities/SurveyCompletion" },
+      "description": "Server-tracked pending and completed survey records"
+    },
+    "/daily_bonus_claims/{claimId}": {
+      "schema": { "$ref": "#/entities/DailyBonusClaim" },
+      "description": "Deterministic per-day bonus check-in claims ({uid}_{YYYY-MM-DD})"
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/Referral" },
+      "description": "Referral links and earned commission summaries"
+    },
+    "/withdrawal_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "User withdrawal requests created and settled atomically by Cloud Functions"
+    },
+    "/deposit_requests/{depositId}": {
+      "schema": { "$ref": "#/entities/DepositRequest" },
+      "description": "User deposit requests verified manually by admins or authorized payment gateways via Cloud Functions"
+    },
+    "/deposit_trx_locks/{lockId}": {
+      "schema": { "$ref": "#/entities/DepositTrxLock" },
+      "description": "Server-only payment transaction ID uniqueness lock preventing duplicate deposits"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user notifications"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User support tickets and admin replies"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration documents (e.g. settings/platform)"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Database-backed admin registry keyed by Auth UID"
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable audit trail of admin actions"
+    }
+  }
+}

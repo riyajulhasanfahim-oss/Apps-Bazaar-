@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #E60073;
+  --color-brand-secondary: #FF2C91;
+  --color-brand-deep: #B8005C;
+  --color-brand-tint: #FFEBF4;
+  --color-brand-soft: #FFF5FA;
+  --color-canvas: #FDF7FA;
+  --color-ink: #1D1219;
+  --color-ink-muted: #665560;
+
+  --font-sans: "Hind Siliguri", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button, a, [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, #E60073 0%, #FF2C91 100%);
+}
+
+.brand-header-gradient {
+  background: linear-gradient(165deg, #D9006C 0%, #E60073 48%, #FF2C91 100%);
+}
+
+.banner-gradient {
+  background: linear-gradient(115deg, #C90066 0%, #E60073 52%, #9B005B 100%);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
